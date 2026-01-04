@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRU Cache Pro Dashboard</title>
+    <style>
+        /* THEME VARIABLES */
+        :root {
+            --bg: #0a0a0c;
+            --surface: #16161a;
+            --primary: #00f2ff;
+            --secondary: #7000ff;
+            --text-main: #e2e2e2;
+            --text-dim: #888;
+            --hit: #00ff88;
+            --miss: #ff4d4d;
+            --border: #333;
+        }
+
+        [data-theme="light"] {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --primary: #2563eb;
+            --secondary: #4f46e5;
+            --text-main: #1f2937;
+            --text-dim: #6b7280;
+            --hit: #16a34a;
+            --miss: #dc2626;
+            --border: #e5e7eb;
+        }
+
+        [data-theme="neon"] {
+            --bg: #000000;
+            --surface: #000000;
+            --primary: #39ff14;
+            --secondary: #bc13fe;
+            --text-main: #ffffff;
+            --text-dim: #39ff14;
+            --hit: #39ff14;
+            --miss: #ff003c;
+            --border: #39ff14;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            padding: 20px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        /* Theme Selector Styling */
+        .theme-switch select {
+            background: rgba(0,0,0,0.3);
+            color: white;
+            border: 1px solid white;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-card {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; }
+
+        h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 15px; }
+
+        input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
+            margin-bottom: 5px;
+        }
+
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+        .viz-area { display: flex; flex-direction: column; gap: 20px; }
+
+        .list-track {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 40px 20px;
+            background: var(--bg);
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px dashed var(--border);
+        }
+
+        .node {
+            min-width: 100px;
+            height: 100px;
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .node::after { content: '↔'; position: absolute; right: -25px; color: var(--border); font-size: 20px; }
+        .node:last-child::after { content: ''; }
+
+        .node-key { font-size: 1.2rem; font-weight: bold; }
+        .node-val { color: var(--text-dim); font-size: 0.8rem; }
+
+        .log-box {
+            height: 250px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+<div class="dashboard">
+    <header>
+        <h1 style="margin:0; font-size: 1.4rem;">LRU CACHE NEURAL-LINK</h1>
+        <div class="theme-switch">
+            <select onchange="document.body.setAttribute('data-theme', this.value)">
+                <option value="dark">Cyber Dark</option>
+                <option value="light">Light Mode</option>
+                <option value="neon">Matrix Neon</option>
+            </select>
+        </div>
+        <div id="hitRate" style="font-weight:bold;">Hit Rate: 0%</div>
+    </header>
+
+    <div class="sidebar">
+        <div class="card stat-card">
+            <div><div id="hits" class="stat-value">0</div><div class="stat-label">Hits</div></div>
+            <div><div id="misses" class="stat-value">0</div><div class="stat-label">Misses</div></div>
+        </div>
+
+        <div class="card">
+            <h2>Configuration</h2>
+            <input type="number" id="capacity" value="4">
+            <button class="btn-outline" onclick="initCache()">Initialize Memory</button>
+        </div>
+
+        <div class="card">
+            <h2>Input Buffer</h2>
+            <input type="text" id="key" placeholder="Key (ID)">
+            <input type="text" id="val" placeholder="Value (Data)">
+            <button class="btn-primary" onclick="handlePut()">Execute PUT</button>
+            <button class="btn-outline" onclick="handleGet()">Execute GET</button>
+        </div>
+    </div>
+
+    <div class="viz-area">
+        <div class="card">
+            <h2>Memory Chain (MRU → LRU)</h2>
+            <div id="listTrack" class="list-track"></div>
+        </div>
+
+        <div class="card">
+            <h2>Process Terminal</h2>
+            <div id="terminal" class="log-box"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    class Node {
+        constructor(k, v) { this.key = k; this.val = v; this.prev = null; this.next = null; }
+    }
+
+    class LRUCache {
+        constructor(capacity) {
+            this.capacity = capacity;
+            this.map = new Map();
+            this.head = new Node(0, 0);
+            this.tail = new Node(0, 0);
+            this.head.next = this.tail;
+            this.tail.prev = this.head;
+        }
+        _remove(node) {
+            node.prev.next = node.next;
+            node.next.prev = node.prev;
+        }
+        _add(node) {
+            node.next = this.head.next;
+            node.next.prev = node;
+            this.head.next = node;
+            node.prev = this.head;
+        }
+        get(key) {
+            if (this.map.has(key)) {
+                let node = this.map.get(key);
+                this._remove(node);
+                this._add(node);
+                return true;
+            }
+            return false;
+        }
+        put(key, val) {
+            let evicted = null;
+            if (this.map.has(key)) this._remove(this.map.get(key));
+            let node = new Node(key, val);
+            this.map.set(key, node);
+            this._add(node);
+            if (this.map.size > this.capacity) {
+                let lru = this.tail.prev;
+                evicted = lru.key;
+                this._remove(lru);
+                this.map.delete(lru.key);
+            }
+            return evicted;
+        }
+    }
+
+    let cache = new LRUCache(4);
+    let stats = { hits: 0, misses: 0 };
+
+    function initCache() {
+        const cap = document.getElementById('capacity').value;
+        cache = new LRUCache(parseInt(cap));
+        stats = { hits: 0, misses: 0 };
+        updateStats();
+        log("System Reset. Capacity set to " + cap);
+        render();
+    }
+
+    function handlePut() {
+        const k = document.getElementById('key').value;
+        const v = document.getElementById('val').value;
+        if(!k) return;
+        const evicted = cache.put(k, v);
+        log(`PUT [${k}:${v}] successful.`);
+        if(evicted) log(`MEMORY FULL: Evicted LRU Key [${evicted}]`, 'var(--miss)');
+        render();
+    }
+
+    function handleGet() {
+        const k = document.getElementById('key').value;
+        const hit = cache.get(k);
+        if(hit) {
+            stats.hits++;
+            log(`GET [${k}]: HIT. Moved to MRU position.`, 'var(--hit)');
+        } else {
+            stats.misses++;
+            log(`GET [${k}]: MISS. Key not in memory.`, 'var(--miss)');
+        }
+        updateStats();
+        render();
+    }
+
+    function updateStats() {
+        document.getElementById('hits').innerText = stats.hits;
+        document.getElementById('misses').innerText = stats.misses;
+        const total = stats.hits + stats.misses;
+        const rate = total === 0 ? 0 : Math.round((stats.hits / total) * 100);
+        document.getElementById('hitRate').innerText = `HIT RATE: ${rate}%`;
+    }
+
+    function log(msg, color = 'var(--text-dim)') {
+        const term = document.getElementById('terminal');
+        term.innerHTML = `<div style="color:${color}">> ${msg}</div>` + term.innerHTML;
+    }
+
+    function render() {
+        const track = document.getElementById('listTrack');
+        track.innerHTML = '';
+        let curr = cache.head.next;
+        while(curr !== cache.tail) {
+            const node = document.createElement('div');
+            node.className = 'node';
+            node.innerHTML = `<span class="node-key">${curr.key}</span><span class="node-val">${curr.val}</span>`;
+            track.appendChild(node);
+            curr = curr.next;
+        }
+    }
+</script>
+</body>
+</html>
